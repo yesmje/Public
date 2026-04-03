@@ -31,12 +31,31 @@ local function bestTarget()
 end
 
 local function chooseRemote()
-    for _,n in ipairs({"Shoot","Fire","ShootEvent","FireEvent","ServerShoot","MouseClick"}) do
+    for _,n in ipairs({"Shoot","Fire","ShootEvent","FireEvent","ServerShoot","MouseClick","Damage","Hit","Bullet","Projectile"}) do
         local r=ReplicatedStorage:FindFirstChild(n,true)
         if r and r:IsA("RemoteEvent") then return r end
     end
 end
 local remote=chooseRemote()
+
+local gameName = game.PlaceId or game.GameId
+local isSupportedGame = false
+
+local function dealDamage(targetHumanoid, damage)
+    if not targetHumanoid then return end
+    pcall(function() targetHumanoid:TakeDamage(damage) end)
+    pcall(function() targetHumanoid.Health = targetHumanoid.Health - damage end)
+    if remote then
+        pcall(function() remote:FireServer(targetHumanoid.Parent, damage) end)
+        pcall(function() remote:FireServer({Target=targetHumanoid.Parent, Damage=damage}) end)
+        -- 게임별 맞춤
+        if gameName == 286090429 then -- Arsenal
+            pcall(function() remote:FireServer("Hit", targetHumanoid.Parent, damage, tgt.Position) end)
+        elseif gameName == 292439477 then -- Phantom Forces
+            pcall(function() remote:FireServer({["Hit"] = targetHumanoid.Parent, ["Damage"] = damage}) end)
+        end
+    end
+end
 
 local sg=Instance.new("ScreenGui",pg)
 sg.Name="RageUI"
@@ -188,9 +207,7 @@ RunService.Heartbeat:Connect(function(dt)
     params.IgnoreWater=true
     local res=Workspace:Raycast(cam.CFrame.Position,dir,params)
     if res and res.Instance then
-        pcall(function()
-            h:TakeDamage(25)
-        end)
+        dealDamage(h, 25)
         if remote then
             pcall(function()
                 remote:FireServer(tgt.Position,dir,res.Instance)
