@@ -30,7 +30,7 @@ local function bestTarget()
 end
 
 local function chooseRemote()
-    for _,n in ipairs({"Shoot","Fire","ShootEvent","FireEvent","ServerShoot"}) do
+    for _,n in ipairs({"Shoot","Fire","ShootEvent","FireEvent","ServerShoot","MouseClick"}) do
         local r=ReplicatedStorage:FindFirstChild(n,true)
         if r and r:IsA("RemoteEvent") then return r end
     end
@@ -40,52 +40,93 @@ local remote=chooseRemote()
 local sg=Instance.new("ScreenGui",pg)
 sg.Name="RageUI"
 local container=Instance.new("Frame",sg)
-container.Size=UDim2.new(0,160,0,200)
+container.Size=UDim2.new(0,170,0,240)
 container.Position=UDim2.new(0,10,0,10)
-container.BackgroundColor3=Color3.fromRGB(30,30,40)
-container.BackgroundTransparency=0.1
-Instance.new("UICorner",container).CornerRadius=UDim.new(0,12)
+container.BackgroundColor3=Color3.fromRGB(20,20,30)
+container.BackgroundTransparency=0.05
+Instance.new("UICorner",container).CornerRadius=UDim.new(0,14)
+
+local title=Instance.new("TextLabel",container)
+title.Size=UDim2.new(1,0,0,32)
+title.BackgroundTransparency=1
+title.Text="RAGE BOT"
+title.TextColor3=Color3.fromRGB(255,100,100)
+title.Font=Enum.Font.GothamBlack
+title.TextSize=16
+
+local closeBtn=Instance.new("TextButton",container)
+closeBtn.Size=UDim2.new(0,24,0,24)
+closeBtn.Position=UDim2.new(1,-30,0,6)
+closeBtn.Text="╳"
+closeBtn.BackgroundColor3=Color3.fromRGB(200,50,50)
+closeBtn.TextColor3=Color3.new(1,1,1)
+closeBtn.Font=Enum.Font.GothamBold
+closeBtn.TextSize=16
+Instance.new("UICorner",closeBtn).CornerRadius=UDim.new(0,6)
+
+local openBtn=Instance.new("TextButton",sg)
+openBtn.Size=UDim2.new(0,100,0,28)
+openBtn.Position=UDim2.new(0,10,0,10)
+openBtn.Text="OPEN"
+openBtn.BackgroundColor3=Color3.fromRGB(100,100,150)
+openBtn.TextColor3=Color3.new(1,1,1)
+openBtn.Font=Enum.Font.GothamBold
+openBtn.TextSize=14
+openBtn.Visible=false
+Instance.new("UICorner",openBtn).CornerRadius=UDim.new(0,8)
 
 local function mkBtn(txt,y)
     local b=Instance.new("TextButton",container)
-    b.Size=UDim2.new(0,140,0,35); b.Position=UDim2.new(0,10,0,y)
-    b.Text=txt; b.BackgroundColor3=Color3.fromRGB(50,50,65); b.TextColor3=Color3.new(1,1,1)
-    b.AutoButtonColor=false
+    b.Size=UDim2.new(0,150,0,32); b.Position=UDim2.new(0,10,0,y)
+    b.Text=txt; b.BackgroundColor3=Color3.fromRGB(60,60,80); b.TextColor3=Color3.new(1,1,1)
+    b.Font=Enum.Font.GothamSemibold; b.TextSize=14; b.AutoButtonColor=false
     Instance.new("UICorner",b).CornerRadius=UDim.new(0,8)
     return b
 end
 
 local state={AutoFire=true,SilentAim=true,ESP=false,SpeedBoost=false}
-local bA=mkBtn("AutoFire:ON",10); local bS=mkBtn("SilentAim:ON",55)
-local bE=mkBtn("ESP:OFF",100); local bV=mkBtn("Speed:OFF",145)
+local bA=mkBtn("AutoFire: ON",36); local bS=mkBtn("SilentAim: ON",76)
+local bE=mkBtn("ESP: OFF",116); local bV=mkBtn("Speed: OFF",156)
 for k,b in pairs({AutoFire=bA,SilentAim=bS,ESP=bE,SpeedBoost=bV}) do
     b.MouseButton1Click:Connect(function()
         state[k]=not state[k]
-        b.Text=k..":"..(state[k] and "ON" or "OFF")
+        b.Text=k..": "..(state[k] and "ON" or "OFF")
+        b.BackgroundColor3=state[k] and Color3.fromRGB(80,150,80) or Color3.fromRGB(60,60,80)
     end)
 end
 
-local dragConn
+local isDragging=false
+local dragStart=nil
+local containerStart=nil
 container.InputBegan:Connect(function(input)
-    if input.UserInputType==Enum.UserInputType.Touch then
-        local startPos=input.Position
-        local initPos=container.Position
-        if dragConn then dragConn:Disconnect() end
-        dragConn=UIS.InputChanged:Connect(function(move)
-            if move.UserInputType==Enum.UserInputType.Touch then
-                local delta=move.Position-startPos
-                local cam=Workspace.CurrentCamera
-                local newX=math.clamp(initPos.X.Offset+delta.X,0,cam.ViewportSize.X-container.AbsoluteSize.X)
-                local newY=math.clamp(initPos.Y.Offset+delta.Y,0,cam.ViewportSize.Y-container.AbsoluteSize.Y)
-                container.Position=UDim2.new(0,newX,0,newY)
-            end
-        end)
-        input.Changed:Connect(function()
-            if input.UserInputState==Enum.UserInputState.End then
-                if dragConn then dragConn:Disconnect() end
-            end
-        end)
+    if input.UserInputType==Enum.UserInputType.Touch and input.Position.Y-container.AbsolutePosition.Y<32 then
+        isDragging=true
+        dragStart=input.Position
+        containerStart=container.Position
     end
+end)
+UIS.InputChanged:Connect(function(input)
+    if isDragging and input.UserInputType==Enum.UserInputType.Touch then
+        local delta=input.Position-dragStart
+        local cam=Workspace.CurrentCamera
+        local newX=math.clamp(containerStart.X.Offset+delta.X,0,cam.ViewportSize.X-container.AbsoluteSize.X)
+        local newY=math.clamp(containerStart.Y.Offset+delta.Y,0,cam.ViewportSize.Y-container.AbsoluteSize.Y)
+        container.Position=UDim2.new(0,newX,0,newY)
+    end
+end)
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType==Enum.UserInputType.Touch then
+        isDragging=false
+    end
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+    container.Visible=false
+    openBtn.Visible=true
+end)
+openBtn.MouseButton1Click:Connect(function()
+    container.Visible=true
+    openBtn.Visible=false
 end)
 
 local lastFire=0
@@ -93,46 +134,44 @@ local cacheTarget; local cacheTimer=0
 RunService.Heartbeat:Connect(function(dt)
     if not char then char=player.Character end
     if not char then return end
-    
     lastFire=lastFire+dt; cacheTimer=cacheTimer+dt
-    if cacheTimer>=0.15 then cacheTarget=bestTarget(); cacheTimer=0 end
-    
+    if cacheTimer>=0.08 then cacheTarget=bestTarget(); cacheTimer=0 end
     if state.SpeedBoost then
         local h=char:FindFirstChildOfClass("Humanoid")
-        if h then h.WalkSpeed=30 end
+        if h then h.WalkSpeed=32 end
     else 
         local h=char:FindFirstChildOfClass("Humanoid")
         if h then h.WalkSpeed=16 end
     end
-    
     if state.ESP then
         for _,p in ipairs(Players:GetPlayers()) do
             if p~=player and p.Character then
                 if not p.Character:FindFirstChildOfClass("Highlight") then
                     local hl=Instance.new("Highlight",p.Character); hl.Adornee=p.Character
-                    hl.FillColor=Color3.fromRGB(255,80,80); hl.OutlineColor=Color3.new(1,1,1)
+                    hl.FillColor=Color3.fromRGB(255,100,100); hl.OutlineColor=Color3.fromRGB(255,255,255)
+                    hl.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
                 end
             end
         end
     end
-    
     if not state.AutoFire then return end
-    if lastFire<0.02 then return end
+    if lastFire<0.01 then return end
     lastFire=0
-    
     local cam=Workspace.CurrentCamera if not cam then return end
     local tgt=(state.SilentAim and cacheTarget) or nil
-    local dir=(tgt and (tgt.Position-cam.CFrame.Position).Unit*5000) or cam.CFrame.LookVector*5000
-    
+    if not tgt then return end
+    local dir=(tgt.Position-cam.CFrame.Position).Unit*10000
     local params=RaycastParams.new()
     params.FilterType=Enum.RaycastFilterType.Blacklist
     params.FilterDescendantsInstances={char,Workspace.Terrain}
     params.IgnoreWater=true
-    
     local res=Workspace:Raycast(cam.CFrame.Position,dir,params)
     if res and res.Instance and remote then
         pcall(function()
-            remote:FireServer({Origin=cam.CFrame.Position,Direction=dir,Hit=res.Instance,Target=tgt and tgt.Parent.Name or ""})
+            remote:FireServer(tgt.Position,dir,res.Instance)
+        end)
+        pcall(function()
+            remote:FireServer({MuzzlePos=cam.CFrame.Position,HitPos=res.Position,Direction=dir})
         end)
     end
 end)
