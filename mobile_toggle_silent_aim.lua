@@ -8,6 +8,7 @@ if not UIS.TouchEnabled then return warn("Touch only") end
 local player=Players.LocalPlayer
 local pg=player:WaitForChild("PlayerGui")
 local char=player.Character or player.CharacterAdded:Wait()
+local espHighlights={}
 
 local function bestTarget()
     local c=Workspace.CurrentCamera if not c then return end
@@ -109,13 +110,15 @@ UIS.InputChanged:Connect(function(input)
     if isDragging and input.UserInputType==Enum.UserInputType.Touch then
         local delta=input.Position-dragStart
         local cam=Workspace.CurrentCamera
-        local newX=math.clamp(containerStart.X.Offset+delta.X,0,cam.ViewportSize.X-container.AbsoluteSize.X)
-        local newY=math.clamp(containerStart.Y.Offset+delta.Y,0,cam.ViewportSize.Y-container.AbsoluteSize.Y)
-        container.Position=UDim2.new(0,newX,0,newY)
+        if cam then
+            local newX=math.clamp(containerStart.X.Offset+delta.X,0,cam.ViewportSize.X-container.AbsoluteSize.X)
+            local newY=math.clamp(containerStart.Y.Offset+delta.Y,0,cam.ViewportSize.Y-container.AbsoluteSize.Y)
+            container.Position=UDim2.new(0,newX,0,newY)
+        end
     end
 end)
 UIS.InputEnded:Connect(function(input)
-    if input.UserInputType==Enum.UserInputType.Touch then
+    if input.UserInputType==Enum.UserInputType.Touch and isDragging then
         isDragging=false
     end
 end)
@@ -129,13 +132,39 @@ openBtn.MouseButton1Click:Connect(function()
     openBtn.Visible=false
 end)
 
+local function clearESP()
+    for p,hl in pairs(espHighlights) do
+        if hl and hl.Parent then hl:Destroy() end
+        espHighlights[p]=nil
+    end
+end
+
+local function updateESP()
+    if state.ESP then
+        for _,p in ipairs(Players:GetPlayers()) do
+            if p~=player and p.Character then
+                if not espHighlights[p] or not espHighlights[p].Parent then
+                    local hl=Instance.new("Highlight",p.Character)
+                    hl.Adornee=p.Character
+                    hl.FillColor=Color3.fromRGB(255,100,100)
+                    hl.OutlineColor=Color3.fromRGB(255,255,255)
+                    hl.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+                    espHighlights[p]=hl
+                end
+            end
+        end
+    else
+        clearESP()
+    end
+end
+
 local lastFire=0
 local cacheTarget; local cacheTimer=0
 RunService.Heartbeat:Connect(function(dt)
     if not char then char=player.Character end
     if not char then return end
     lastFire=lastFire+dt; cacheTimer=cacheTimer+dt
-    if cacheTimer>=0.08 then cacheTarget=bestTarget(); cacheTimer=0 end
+    if cacheTimer>=0.1 then cacheTarget=bestTarget(); cacheTimer=0 end
     if state.SpeedBoost then
         local h=char:FindFirstChildOfClass("Humanoid")
         if h then h.WalkSpeed=32 end
@@ -143,23 +172,15 @@ RunService.Heartbeat:Connect(function(dt)
         local h=char:FindFirstChildOfClass("Humanoid")
         if h then h.WalkSpeed=16 end
     end
-    if state.ESP then
-        for _,p in ipairs(Players:GetPlayers()) do
-            if p~=player and p.Character then
-                if not p.Character:FindFirstChildOfClass("Highlight") then
-                    local hl=Instance.new("Highlight",p.Character); hl.Adornee=p.Character
-                    hl.FillColor=Color3.fromRGB(255,100,100); hl.OutlineColor=Color3.fromRGB(255,255,255)
-                    hl.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
-                end
-            end
-        end
-    end
+    updateESP()
     if not state.AutoFire then return end
-    if lastFire<0.01 then return end
+    if lastFire<0.03 then return end
     lastFire=0
     local cam=Workspace.CurrentCamera if not cam then return end
     local tgt=(state.SilentAim and cacheTarget) or nil
-    if not tgt then return end
+    if not tgt or not tgt.Parent then return end
+    local h=tgt.Parent:FindFirstChildOfClass("Humanoid")
+    if not h or h.Health<=0 then return end
     local dir=(tgt.Position-cam.CFrame.Position).Unit*10000
     local params=RaycastParams.new()
     params.FilterType=Enum.RaycastFilterType.Blacklist
@@ -178,4 +199,24 @@ end)
 
 player.CharacterAdded:Connect(function(newChar)
     char=newChar
+end)
+
+Players.PlayerAdded:Connect(function(newPlayer)
+    if newPlayer~=player then
+        newPlayer.CharacterAdded:Connect(function()
+            if state.ESP and espHighlights[newPlayer] then
+                espHighlights[newPlayer]:Destroy()
+                espHighlights[newPlayer]=nil
+            end
+        end)
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(removingPlayer)
+    if espHighlights[removingPlayer] then
+        if espHighlights[removingPlayer].Parent then
+            espHighlights[removingPlayer]:Destroy()
+        end
+        espHighlights[removingPlayer]=nil
+    end
 end)
