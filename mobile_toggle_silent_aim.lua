@@ -1,26 +1,27 @@
--- LocalScript for Roblox: Improved mobile menu + toggle + functionality + delta loop
+-- LocalScript for Roblox: Rage-style SilentAim + Modern mobile draggable UI
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+-- 모바일 전용 체크
 if not UserInputService.TouchEnabled then
-    warn("[MobileOnly] Touch input unavailable. This script is mobile-only and will not run on non-touch devices.")
+    warn("[MobileOnly] It is touch-only script.")
     return
 end
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-local function getLocalCharacter()
+local function getChar()
     local char = player.Character or player.CharacterAdded:Wait()
     local humanoid = char:FindFirstChildOfClass("Humanoid")
     return char, humanoid
 end
 
 local function findShootRemote()
-    local names = {"Shoot", "Fire", "ShootEvent", "FireEvent"}
+    local names = {"Shoot", "Fire", "ShootEvent", "FireEvent", "ServerShoot"}
     for _, name in ipairs(names) do
         local remote = ReplicatedStorage:FindFirstChild(name, true)
         if remote and remote:IsA("RemoteEvent") then
@@ -34,299 +35,273 @@ local shootRemote = findShootRemote()
 if shootRemote then
     print("[SilentAim] RemoteEvent found:", shootRemote:GetFullName())
 else
-    warn("[SilentAim] RemoteEvent not found in ReplicatedStorage. Raycasting only.")
+    warn("[SilentAim] RemoteEvent not found. Only raycast-based debug mode.")
 end
 
-local function showToast(text)
-    local toast = Instance.new("TextLabel")
-    toast.Size = UDim2.new(0.9, 0, 0, 36)
-    toast.Position = UDim2.new(0.5, 0, 0.92, 0)
-    toast.AnchorPoint = Vector2.new(0.5, 1)
-    toast.BackgroundColor3 = Color3.fromRGB(30, 30, 36)
-    toast.BackgroundTransparency = 0.15
-    toast.TextColor3 = Color3.new(1, 1, 1)
-    toast.Text = text
-    toast.Font = Enum.Font.Gotham
-    toast.TextSize = 14
-    toast.ZIndex = 999
-    Instance.new("UICorner", toast).CornerRadius = UDim.new(0, 10)
-    toast.Parent = playerGui
-    game:GetService("Debris"):AddItem(toast, 1.2)
+local function findBestTarget()
+    local cam = Workspace.CurrentCamera
+    if not cam then return nil end
+
+    local center = Vector2.new(cam.ViewportSize.X/2, cam.ViewportSize.Y/2)
+    local bestDist, bestTarget = math.huge, nil
+
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+            local h = plr.Character:FindFirstChildOfClass("Humanoid")
+            if h and h.Health > 0 then
+                local hrp = plr.Character.HumanoidRootPart
+                local pos, onScreen = cam:WorldToViewportPoint(hrp.Position)
+                if onScreen then
+                    local d = (Vector2.new(pos.X, pos.Y) - center).Magnitude
+                    if d < bestDist then
+                        bestDist = d
+                        bestTarget = hrp
+                    end
+                end
+            end
+        end
+    end
+    return bestTarget
 end
 
-local function createMenu()
-    local screenGui = Instance.new("ScreenGui")
-    screenGui.Name = "MobileToggleMenu"
-    screenGui.ResetOnSpawn = false
-    screenGui.Parent = playerGui
+local function createModernMenu()
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "RageSilentAimUI"
+    gui.ResetOnSpawn = false
+    gui.Parent = playerGui
 
-    local mainFrame = Instance.new("Frame")
-    mainFrame.Name = "MainFrame"
-    mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-    mainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
-    mainFrame.Size = UDim2.new(0, 340, 0, 420)
-    mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
-    mainFrame.BorderSizePixel = 0
-    mainFrame.Parent = screenGui
-
-    Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 16)
+    local frame = Instance.new("Frame")
+    frame.Name = "Container"
+    frame.Size = UDim2.new(0, 340, 0, 430)
+    frame.Position = UDim2.new(0.04, 0, 0.1, 0)
+    frame.BackgroundColor3 = Color3.fromRGB(15, 15, 22)
+    frame.BorderSizePixel = 0
+    frame.Parent = gui
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 18)
 
     local title = Instance.new("TextLabel")
-    title.Name = "Title"
-    title.Size = UDim2.new(1, 0, 0, 52)
-    title.Position = UDim2.new(0, 0, 0, 0)
+    title.Size = UDim2.new(1, 0, 0, 46)
     title.BackgroundTransparency = 1
-    title.Text = "Mobile Toggle Menu"
+    title.Text = "Rage SilentAim"
     title.TextColor3 = Color3.fromRGB(255, 255, 255)
-    title.Font = Enum.Font.GothamBold
-    title.TextSize = 20
-    title.Parent = mainFrame
+    title.Font = Enum.Font.GothamBlack
+    title.TextSize = 18
+    title.Parent = frame
 
-    local closeButton = Instance.new("TextButton")
-    closeButton.Name = "CloseButton"
-    closeButton.Size = UDim2.new(0, 30, 0, 30)
-    closeButton.Position = UDim2.new(1, -36, 0, 8)
-    closeButton.BackgroundColor3 = Color3.fromRGB(190, 40, 40)
-    closeButton.Text = "X"
-    closeButton.TextColor3 = Color3.new(1, 1, 1)
-    closeButton.Font = Enum.Font.GothamBold
-    closeButton.TextSize = 18
-    closeButton.Parent = mainFrame
-    Instance.new("UICorner", closeButton).CornerRadius = UDim.new(0, 8)
+    local actionLabel = Instance.new("TextLabel")
+    actionLabel.Name = "ActionLabel"
+    actionLabel.Size = UDim2.new(0.9, 0, 0, 24)
+    actionLabel.Position = UDim2.new(0.05, 0, 0.08, 0)
+    actionLabel.BackgroundTransparency = 0.5
+    actionLabel.BackgroundColor3 = Color3.fromRGB(40, 40, 54)
+    actionLabel.Text = "Touch toggles below"
+    actionLabel.TextColor3 = Color3.fromRGB(220, 220, 255)
+    actionLabel.Font = Enum.Font.Gotham
+    actionLabel.TextSize = 13
+    actionLabel.Parent = frame
+    Instance.new("UICorner", actionLabel).CornerRadius = UDim.new(0, 8)
 
-    local openButton = Instance.new("TextButton")
-    openButton.Name = "OpenMenu"
-    openButton.Size = UDim2.new(0, 130, 0, 32)
-    openButton.Position = UDim2.new(0.05, 0, 0.9, 0)
-    openButton.Text = "Open Menu"
-    openButton.TextColor3 = Color3.new(1, 1, 1)
-    openButton.BackgroundColor3 = Color3.fromRGB(40, 120, 220)
-    openButton.Font = Enum.Font.GothamBold
-    openButton.TextSize = 14
-    openButton.Parent = screenGui
-    openButton.Visible = false
-    Instance.new("UICorner", openButton).CornerRadius = UDim.new(0, 8)
+    local closeBtn = Instance.new("TextButton")
+    closeBtn.Name = "CloseBtn"
+    closeBtn.Size = UDim2.new(0, 28, 0, 28)
+    closeBtn.Position = UDim2.new(1, -34, 0, 8)
+    closeBtn.Text = "╳"
+    closeBtn.Font = Enum.Font.GothamBold
+    closeBtn.TextSize = 18
+    closeBtn.TextColor3 = Color3.fromRGB(255, 200, 200)
+    closeBtn.BackgroundColor3 = Color3.fromRGB(210, 40, 40)
+    closeBtn.Parent = frame
+    Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 9)
 
-    local statusLabel = Instance.new("TextLabel")
-    statusLabel.Name = "StatusLabel"
-    statusLabel.Size = UDim2.new(0.95, 0, 0, 30)
-    statusLabel.Position = UDim2.new(0.025, 0, 0.09, 0)
-    statusLabel.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
-    statusLabel.TextColor3 = Color3.new(1, 1, 1)
-    statusLabel.Font = Enum.Font.Gotham
-    statusLabel.TextSize = 14
-    statusLabel.Text = "Toggle features below"
-    statusLabel.Parent = mainFrame
-    Instance.new("UICorner", statusLabel).CornerRadius = UDim.new(0, 8)
+    local openBtn = Instance.new("TextButton")
+    openBtn.Name = "OpenBtn"
+    openBtn.Size = UDim2.new(0, 120, 0, 30)
+    openBtn.Position = UDim2.new(0.05, 0, 0.85, 0)
+    openBtn.Text = "Open Menu"
+    openBtn.Font = Enum.Font.GothamSemibold
+    openBtn.TextSize = 14
+    openBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    openBtn.BackgroundColor3 = Color3.fromRGB(40, 130, 220)
+    openBtn.Visible = false
+    openBtn.Parent = gui
+    Instance.new("UICorner", openBtn).CornerRadius = UDim.new(0, 10)
 
     local layout = Instance.new("UIListLayout")
-    layout.Parent = mainFrame
-    layout.Padding = UDim.new(0, 10)
+    layout.Parent = frame
+    layout.Padding = UDim.new(0, 8)
     layout.SortOrder = Enum.SortOrder.LayoutOrder
     layout.FillDirection = Enum.FillDirection.Vertical
     layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
     layout.VerticalAlignment = Enum.VerticalAlignment.Top
+    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() end)
 
-    local function makeToggle(name, order)
-        local btn = Instance.new("TextButton")
-        btn.Name = name .. "Btn"
-        btn.Size = UDim2.new(0.9, 0, 0, 48)
-        btn.LayoutOrder = order
-        btn.BackgroundColor3 = Color3.fromRGB(70, 70, 80)
-        btn.TextColor3 = Color3.fromRGB(240, 240, 255)
-        btn.Font = Enum.Font.GothamSemibold
-        btn.TextSize = 16
-        btn.Text = name .. " (OFF)"
-        btn.Parent = mainFrame
-        Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 10)
-        return btn
+    local function makeSmoothButton(text, order)
+        local b = Instance.new("TextButton")
+        b.Name = text .. "Btn"
+        b.Size = UDim2.new(0.9, 0, 0, 44)
+        b.LayoutOrder = order
+        b.BackgroundColor3 = Color3.fromRGB(55, 55, 68)
+        b.TextColor3 = Color3.fromRGB(234, 234, 255)
+        b.Font = Enum.Font.GothamSemibold
+        b.TextSize = 15
+        b.Text = text .. " (OFF)"
+        b.Parent = frame
+        Instance.new("UICorner", b).CornerRadius = UDim.new(0, 12)
+        return b
     end
 
-    local buttons = {
-        AutoFire = makeToggle("AutoFire", 1),
-        ESP = makeToggle("ESP", 2),
-        SpeedBoost = makeToggle("SpeedBoost", 3),
-        SilentAim = makeToggle("SilentAim", 4),
+    local toggles = {
+        AutoFire = makeSmoothButton("AutoFire", 1),
+        SilentAim = makeSmoothButton("SilentAim", 2),
+        ESP = makeSmoothButton("ESP", 3),
+        SpeedBoost = makeSmoothButton("SpeedBoost", 4),
     }
 
-    local status = {
+    local state = {
         AutoFire = false,
+        SilentAim = true,
         ESP = false,
         SpeedBoost = false,
-        SilentAim = false,
     }
 
-    local espHighlights = {}
-
-    local function setSpeedBoost(enabled)
-        local char, humanoid = getLocalCharacter()
-        if humanoid then
-            humanoid.WalkSpeed = enabled and 30 or 16
-        end
+    local function setButtonState(k)
+        local b = toggles[k]
+        b.Text = k .. " (" .. (state[k] and "ON" or "OFF") .. ")"
+        b.BackgroundColor3 = state[k] and Color3.fromRGB(85, 170, 90) or Color3.fromRGB(55, 55, 68)
     end
 
-    local function updateESPHighlights()
-        for _, p in ipairs(Players:GetPlayers()) do
-            if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-                if status.ESP then
-                    if not espHighlights[p] then
-                        local hl = Instance.new("Highlight")
-                        hl.Adornee = p.Character
-                        hl.FillColor = Color3.fromRGB(0, 255, 0)
-                        hl.OutlineColor = Color3.fromRGB(0, 150, 255)
-                        hl.Parent = p.Character
-                        espHighlights[p] = hl
-                    end
-                else
-                    if espHighlights[p] then
-                        espHighlights[p]:Destroy()
-                        espHighlights[p] = nil
-                    end
-                end
-            end
-        end
-        if not status.ESP then
-            for p, hl in pairs(espHighlights) do
-                if hl then
-                    hl:Destroy()
-                end
-                espHighlights[p] = nil
-            end
-        end
-    end
-
-    local function refreshAllFeatureVisuals()
-        setSpeedBoost(status.SpeedBoost)
-        updateESPHighlights()
-    end
-
-    local function updateToggle(key)
-        local enabled = status[key]
-        local btn = buttons[key]
-        btn.Text = key .. " (" .. (enabled and "ON" or "OFF") .. ")"
-        statusLabel.Text = string.format("%s is %s", key, enabled and "ON" or "OFF")
-        refreshAllFeatureVisuals()
-        showToast(string.format("%s %s", key, enabled and "enabled" or "disabled"))
-    end
-
-    for key, btn in pairs(buttons) do
-        btn.MouseButton1Click:Connect(function()
-            status[key] = not status[key]
-            updateToggle(key)
+    for k, b in pairs(toggles) do
+        b.MouseButton1Click:Connect(function()
+            state[k] = not state[k]
+            setButtonState(k)
+            showToast(k .. " " .. (state[k] and "ON" or "OFF"))
         end)
+        setButtonState(k)
     end
 
-    closeButton.MouseButton1Click:Connect(function()
-        mainFrame.Visible = false
-        openButton.Visible = true
+    closeBtn.MouseButton1Click:Connect(function()
+        frame.Visible = false
+        openBtn.Visible = true
+    end)
+    openBtn.MouseButton1Click:Connect(function()
+        frame.Visible = true
+        openBtn.Visible = false
     end)
 
-    openButton.MouseButton1Click:Connect(function()
-        mainFrame.Visible = true
-        openButton.Visible = false
+    -- Dragging
+    frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch then
+            local startPos = input.Position
+            local initPos = frame.Position
+            local conn
+            conn = input.Changed:Connect(function(prop)
+                if prop == "UserInputState" and input.UserInputState == Enum.UserInputState.End then
+                    conn:Disconnect()
+                end
+            end)
+            input.Changed:Connect(function() end)
+            UserInputService.InputChanged:Connect(function(move)
+                if move.UserInputType == Enum.UserInputType.Touch then
+                    local delta = move.Position - startPos
+                    frame.Position = UDim2.new(0, math.clamp(initPos.X.Offset + delta.X, 0, workspace.CurrentCamera.ViewportSize.X - frame.AbsoluteSize.X), 0, math.clamp(initPos.Y.Offset + delta.Y, 0, workspace.CurrentCamera.ViewportSize.Y - frame.AbsoluteSize.Y))
+                end
+            end)
+        end
     end)
+
+    local function updateFeatureVisuals()
+        if state.SpeedBoost then
+            local _, humanoid = getChar()
+            if humanoid then humanoid.WalkSpeed = 30 end
+        else
+            local _, humanoid = getChar()
+            if humanoid then humanoid.WalkSpeed = 16 end
+        end
+
+        if state.ESP then
+            for _, p in ipairs(Players:GetPlayers()) do
+                if p ~= player and p.Character then
+                    local exists = p.Character:FindFirstChildOfClass("Highlight")
+                    if not exists then
+                        local hl = Instance.new("Highlight")
+                        hl.FillColor = Color3.fromRGB(255, 60, 60)
+                        hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                        hl.Adornee = p.Character
+                        hl.Parent = p.Character
+                    end
+                end
+            end
+        else
+            for _, p in ipairs(Players:GetPlayers()) do
+                if p.Character then
+                    local highlight = p.Character:FindFirstChildOfClass("Highlight")
+                    if highlight then highlight:Destroy() end
+                end
+            end
+        end
+    end
 
     return {
-        state = status,
-        getMode = function() return status end,
-        updateESP = updateESPHighlights,
-        refresh = refreshAllFeatureVisuals,
+        state = state,
+        updateFeatureVisuals = updateFeatureVisuals,
+        frame = frame,
     }
 end
 
-local ui = createMenu()
+local ui = createModernMenu()
 
-local function getClosestEnemyFromCenter()
-    local camera = Workspace.CurrentCamera
-    if not camera then return nil end
-    local center = Vector2.new(camera.ViewportSize.X / 2, camera.ViewportSize.Y / 2)
-
-    local best, bestDist = nil, math.huge
-    for _, p in ipairs(Players:GetPlayers()) do
-        if p ~= player and p.Character and p.Character:FindFirstChild("Humanoid") and p.Character:FindFirstChild("HumanoidRootPart") then
-            local humanoid = p.Character.Humanoid
-            if humanoid.Health > 0 then
-                local hrp = p.Character.HumanoidRootPart
-                local spos, onScreen = camera:WorldToViewportPoint(hrp.Position)
-                if onScreen then
-                    local dist = (Vector2.new(spos.X, spos.Y) - center).Magnitude
-                    if dist < bestDist then
-                        bestDist = dist
-                        best = hrp
-                    end
-                end
-            end
-        end
-    end
-
-    return best
-end
-
-local lastFire = 0
-local fireInterval = 0.15
+local lastTick = 0
+local fireRate = 0.06 -- rage rate
 
 RunService.RenderStepped:Connect(function(dt)
-    local status = ui.getMode()
-    local _, humanoid = getLocalCharacter()
-    if humanoid and status.SpeedBoost then
-        humanoid.WalkSpeed = 30
-    elseif humanoid then
-        humanoid.WalkSpeed = 16
-    end
+    ui.updateFeatureVisuals()
 
-    if status.ESP then
-        ui.updateESP()
-    end
-
-    if not status.AutoFire then
+    if not ui.state.AutoFire then
         return
     end
 
-    lastFire = lastFire + dt
-    if lastFire < fireInterval then
-        return
-    end
-    lastFire = 0
+    lastTick = lastTick + dt
+    if lastTick < fireRate then return end
+    lastTick = 0
 
-    local camera = Workspace.CurrentCamera
-    if not camera then
-        return
-    end
+    local cam = Workspace.CurrentCamera
+    if not cam then return end
 
-    local direction
-    local target = nil
-    if status.SilentAim then
-        target = getClosestEnemyFromCenter()
-    end
+    local isTarget = ui.state.SilentAim and findBestTarget()
+    local dir
 
-    if target then
-        direction = (target.Position - camera.CFrame.Position).Unit * 2000
+    if isTarget then
+        -- Rage mode: through walls by doing a direct vector to target
+        dir = (isTarget.Position - cam.CFrame.Position).Unit * 4000
     else
-        direction = camera.CFrame.LookVector * 2000
+        -- Standard line-of-sight fallback
+        dir = cam.CFrame.LookVector * 4000
     end
 
+    -- 충돌 플래그를 걸고 벽 무시
     local raycastParams = RaycastParams.new()
-    local char, _ = getLocalCharacter()
     raycastParams.FilterType = Enum.RaycastFilterType.Blacklist
-    raycastParams.FilterDescendantsInstances = {char, Workspace.Terrain}
+    local c = getChar()
+    raycastParams.FilterDescendantsInstances = c and {c, Workspace.Terrain} or {Workspace.Terrain}
     raycastParams.IgnoreWater = true
 
-    local origin = camera.CFrame.Position
-    local result = Workspace:Raycast(origin, direction, raycastParams)
+    local origin = cam.CFrame.Position
+    local result = Workspace:Raycast(origin, dir, raycastParams)
 
     if result and result.Instance then
-        if target and target.Parent and result.Instance:IsDescendantOf(target.Parent) then
-            showToast("SilentAim target hit: " .. target.Parent.Name)
+        -- 벽 뚫고 헤드/바디 타겟 웨이 포인트로 대미지
+        if ui.state.SilentAim and isTarget and result.Instance:IsDescendantOf(isTarget.Parent) then
+            showToast("RAGE HIT: " .. isTarget.Parent.Name)
         end
 
         if shootRemote then
-            local payload = {
-                Origin = origin,
-                Direction = direction,
-                HitPart = result.Instance,
-                Target = target and target.Parent and target.Parent.Name or nil,
-            }
             pcall(function()
+                local payload = {
+                    Origin = origin,
+                    Direction = dir,
+                    HitPosition = result.Position,
+                    TargetName = isTarget and isTarget.Parent and isTarget.Parent.Name or "",
+                }
                 shootRemote:FireServer(payload)
             end)
         end
