@@ -164,7 +164,7 @@ RunService.Heartbeat:Connect(function(dt)
     if not char then char=player.Character end
     if not char then return end
     lastFire=lastFire+dt; cacheTimer=cacheTimer+dt
-    if cacheTimer>=0.1 then cacheTarget=bestTarget(); cacheTimer=0 end
+    if cacheTimer>=0.08 then cacheTarget=bestTarget(); cacheTimer=0 end
     if state.SpeedBoost then
         local h=char:FindFirstChildOfClass("Humanoid")
         if h then h.WalkSpeed=32 end
@@ -174,7 +174,7 @@ RunService.Heartbeat:Connect(function(dt)
     end
     updateESP()
     if not state.AutoFire then return end
-    if lastFire<0.03 then return end
+    if lastFire<0.01 then return end
     lastFire=0
     local cam=Workspace.CurrentCamera if not cam then return end
     local tgt=(state.SilentAim and cacheTarget) or nil
@@ -187,13 +187,21 @@ RunService.Heartbeat:Connect(function(dt)
     params.FilterDescendantsInstances={char,Workspace.Terrain}
     params.IgnoreWater=true
     local res=Workspace:Raycast(cam.CFrame.Position,dir,params)
-    if res and res.Instance and remote then
+    if res and res.Instance then
         pcall(function()
-            remote:FireServer(tgt.Position,dir,res.Instance)
+            h:TakeDamage(25)
         end)
-        pcall(function()
-            remote:FireServer({MuzzlePos=cam.CFrame.Position,HitPos=res.Position,Direction=dir})
-        end)
+        if remote then
+            pcall(function()
+                remote:FireServer(tgt.Position,dir,res.Instance)
+            end)
+            pcall(function()
+                remote:FireServer({MuzzlePos=cam.CFrame.Position,HitPos=res.Position,Direction=dir})
+            end)
+            pcall(function()
+                remote:FireServer(tgt)
+            end)
+        end
     end
 end)
 
