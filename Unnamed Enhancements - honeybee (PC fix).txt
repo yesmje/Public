@@ -21760,7 +21760,7 @@ end;
 end;
 __pcRegisterState1["__pcRegisterBinding_1468"] = {};
 __pcRegisterState1["__pcRegisterBinding_1468"].__index = __pcRegisterState1["__pcRegisterBinding_1468"];
-function undefined.new(_IllIIIlIII, _lIIIIllIII)
+__pcRegisterState1["__pcRegisterBinding_1468"].new = function(_IllIIIlIII, _lIIIIllIII)
 local __pcRegisterState382 = {};
 __pcRegisterState382["__pcRegisterBinding_1471"] = _IllIIIlIII[_lIIIIllIII];
 __pcRegisterState382["__pcRegisterBinding_1472"] = setmetatable({
@@ -45618,7 +45618,7 @@ end;
 __pcRegisterState1658["__pcRegisterBinding_7760"], __pcRegisterState1658["__pcRegisterBinding_7761"], __pcRegisterState1658["__pcRegisterBinding_7762"] = tonumber("0"), {}, {};
 do
 __pcRegisterState1658["__pcRegisterBinding_7763"] = {};
-function undefined.new()
+__pcRegisterState1658["__pcRegisterBinding_7763"].new = function()
 local __pcRegisterState1666 = {};
 __pcRegisterState1658["__pcRegisterBinding_7760"] = __pcRegisterState1658["__pcRegisterBinding_7760"] + tonumber("1");
 __pcRegisterState1666["__pcRegisterBinding_7764"] = __pcRegisterState1658["__pcRegisterBinding_7760"];
@@ -45706,7 +45706,7 @@ __pcRegisterState1658["__pcRegisterBinding_7762"].Line = __pcRegisterState1658["
 end;
 do
 __pcRegisterState1658["__pcRegisterBinding_7778"] = {};
-function undefined.new()
+__pcRegisterState1658["__pcRegisterBinding_7778"].new = function()
 local __pcRegisterState1673 = {};
 __pcRegisterState1658["__pcRegisterBinding_7760"] = __pcRegisterState1658["__pcRegisterBinding_7760"] + tonumber("1");
 __pcRegisterState1673["__pcRegisterBinding_7779"] = __pcRegisterState1658["__pcRegisterBinding_7760"];
@@ -45820,7 +45820,7 @@ __pcRegisterState1658["__pcRegisterBinding_7794"], __pcRegisterState1658["__pcRe
 [__pcRegisterState1658["__pcRegisterBinding_7679"].Fonts.Plex] = Font.new(string.char(tonumber("114"), tonumber("98"), tonumber("120"), tonumber("97"), tonumber("115"), tonumber("115"), tonumber("101"), tonumber("116"), tonumber("58"), tonumber("47"), tonumber("47"), tonumber("102"), tonumber("111"), tonumber("110"), tonumber("116"), tonumber("115"), tonumber("47"), tonumber("102"), tonumber("97"), tonumber("109"), tonumber("105"), tonumber("108"), tonumber("105"), tonumber("101"), tonumber("115"), tonumber("47"), tonumber("82"), tonumber("111"), tonumber("98"), tonumber("111"), tonumber("116"), tonumber("111"), tonumber("46"), tonumber("106"), tonumber("115"), tonumber("111"), tonumber("110")), Enum.FontWeight.Regular, Enum.FontStyle.Normal),
 [__pcRegisterState1658["__pcRegisterBinding_7679"].Fonts.Monospace] = Font.new(string.char(tonumber("114"), tonumber("98"), tonumber("120"), tonumber("97"), tonumber("115"), tonumber("115"), tonumber("101"), tonumber("116"), tonumber("58"), tonumber("47"), tonumber("47"), tonumber("102"), tonumber("111"), tonumber("110"), tonumber("116"), tonumber("115"), tonumber("47"), tonumber("102"), tonumber("97"), tonumber("109"), tonumber("105"), tonumber("108"), tonumber("105"), tonumber("101"), tonumber("115"), tonumber("47"), tonumber("85"), tonumber("98"), tonumber("117"), tonumber("110"), tonumber("116"), tonumber("117"), tonumber("46"), tonumber("106"), tonumber("115"), tonumber("111"), tonumber("110")), Enum.FontWeight.Regular, Enum.FontStyle.Normal)
 }, {};
-function undefined.new()
+__pcRegisterState1658["__pcRegisterBinding_7795"].new = function()
 local __pcRegisterState1680 = {};
 __pcRegisterState1658["__pcRegisterBinding_7760"] = __pcRegisterState1658["__pcRegisterBinding_7760"] + tonumber("1");
 __pcRegisterState1680["__pcRegisterBinding_7796"] = __pcRegisterState1658["__pcRegisterBinding_7760"];
@@ -45955,7 +45955,7 @@ __pcRegisterState1658["__pcRegisterBinding_7762"].Text = __pcRegisterState1658["
 end;
 do
 __pcRegisterState1658["__pcRegisterBinding_7809"] = {};
-function undefined.new()
+__pcRegisterState1658["__pcRegisterBinding_7809"].new = function()
 local __pcRegisterState1688 = {};
 __pcRegisterState1658["__pcRegisterBinding_7760"] = __pcRegisterState1658["__pcRegisterBinding_7760"] + tonumber("1");
 __pcRegisterState1688["__pcRegisterBinding_7810"] = __pcRegisterState1658["__pcRegisterBinding_7760"];
@@ -46059,7 +46059,7 @@ __pcRegisterState1658["__pcRegisterBinding_7762"].Square = __pcRegisterState1658
 end;
 do
 __pcRegisterState1658["__pcRegisterBinding_7825"] = {};
-function undefined.new()
+__pcRegisterState1658["__pcRegisterBinding_7825"].new = function()
 local __pcRegisterState1695 = {};
 __pcRegisterState1658["__pcRegisterBinding_7760"] = __pcRegisterState1658["__pcRegisterBinding_7760"] + tonumber("1");
 __pcRegisterState1695["__pcRegisterBinding_7826"] = __pcRegisterState1658["__pcRegisterBinding_7760"];
@@ -46184,7 +46184,7 @@ __pcRegisterState1658["__pcRegisterBinding_7762"].Image = __pcRegisterState1658[
 end;
 do
 __pcRegisterState1658["__pcRegisterBinding_7845"] = {};
-function undefined.new()
+__pcRegisterState1658["__pcRegisterBinding_7845"].new = function()
 local __pcRegisterState1703 = {};
 __pcRegisterState1658["__pcRegisterBinding_7760"] = __pcRegisterState1658["__pcRegisterBinding_7760"] + tonumber("1");
 __pcRegisterState1703["__pcRegisterBinding_7846"] = __pcRegisterState1658["__pcRegisterBinding_7760"];
@@ -46366,7 +46366,7 @@ __pcRegisterState1658["__pcRegisterBinding_7762"].Triangle = __pcRegisterState16
 end;
 do
 __pcRegisterState1658["__pcRegisterBinding_7867"] = {};
-function undefined.new()
+__pcRegisterState1658["__pcRegisterBinding_7867"].new = function()
 local __pcRegisterState1711 = {};
 __pcRegisterState1658["__pcRegisterBinding_7760"] = __pcRegisterState1658["__pcRegisterBinding_7760"] + tonumber("1");
 __pcRegisterState1711["__pcRegisterBinding_7868"] = __pcRegisterState1658["__pcRegisterBinding_7760"];
