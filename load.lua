@@ -5,6 +5,13 @@ getgenv().SILENT = false
 getfenv(0).SILENT = false
 getfenv(1).SILENT = false
 
+local shared = getrenv().shared
+if shared and rawget(shared, "r") == nil then
+    rawset(shared, "r", setmetatable({}, {
+        __index = function() end,
+    }))
+end
+
 local payloadUrl = "https://raw.githubusercontent.com/yesmje/Public/42b2801/Unnamed%20Enhancements%20-%20honeybee%20%28PC%20fix%29.txt"
 
 local source = game:HttpGet(payloadUrl)
