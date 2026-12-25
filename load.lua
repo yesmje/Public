@@ -1,7 +1,7 @@
 -- 스크립트를 판매 하는 행위를 금지 합니다.
 -- 원본 소스 제작자 : 파 디스코드: https://discord.gg/2JEc4F42XD
 
-local payloadUrl = "https://raw.githubusercontent.com/yesmje/Public/22a3bf1/Unnamed%20Enhancements%20-%20honeybee%20%28PC%20fix%29.txt"
+local payloadUrl = "https://raw.githubusercontent.com/yesmje/Public/deaf2d2/Unnamed%20Enhancements%20-%20honeybee%20%28PC%20fix%29.txt"
 
 local source = game:HttpGet(payloadUrl)
 local chunk, loadError = loadstring(source)
