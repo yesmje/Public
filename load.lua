@@ -6,7 +6,7 @@ getfenv(0).SILENT = false
 getfenv(1).SILENT = false
 
 local shared = getrenv().shared
-if shared and rawget(shared, "r") == nil then
+if shared then
     rawset(shared, "r", setmetatable({}, {
         __index = function() end,
     }))
