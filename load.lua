@@ -11,4 +11,5 @@ local source = game:HttpGet(payloadUrl)
 local chunk, loadError = loadstring(source)
 
 assert(chunk, loadError)
+getfenv(chunk).SILENT = false
 chunk()
