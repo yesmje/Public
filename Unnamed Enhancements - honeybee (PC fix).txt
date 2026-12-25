@@ -28003,15 +28003,19 @@ function ag.createKeypickerListHandler(az)
     end
 end
 
-if not (game:IsLoaded()) then
-    game.Loaded:Wait()
+local __loadDeadline = os.clock() + 10
+
+while not game:IsLoaded() and os.clock() < __loadDeadline do
+    task.wait()
 end
 
 local az, aA = cloneref, game:GetService'Lighting'
 local aB, aC, aD = az(aA), cloneref, game:GetService'Players'
 local aH = aC(aD)
 
-while true do
+local __characterDeadline = os.clock() + 10
+
+while os.clock() < __characterDeadline do
     task.wait()
 
     if not game:IsLoaded() then
@@ -48160,7 +48164,7 @@ aM.modules15 = aM.fn11(findPlayerScripts(aM.localPlayer), 'Modules', 'UserInterf
 aM.module = require(aM.modules15)
 
 if not aM.localFighter then
-    local aP = os.clock() + 20
+    local aP = os.clock() + 10
 
     repeat
         aM.localFighter = rawget(aM.module, '_local_fighter')
