@@ -52729,6 +52729,7 @@ SaveManager:SetLibrary(Library)
 SaveManager:IgnoreThemeSettings()
 ThemeManager:SetFolder'unnamed/themes'
 SaveManager:SetFolder'unnamed/rivals'
+__pcFixRestoreIdentity()
 SaveManager:BuildConfigSection(aM.tabs.settings)
 
 ThemeManager.BuiltInThemes.Default = {
