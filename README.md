@@ -8,4 +8,4 @@
 loadstring(game:HttpGet("https://raw.githubusercontent.com/yesmje/Public/cdff910/load.lua"))()
 ```
 
-브라우저에서 [로드 링크](https://raw.githubusercontent.com/yesmje/Public/cdff910/load.lua)를 열면 난독화 소스가 아니라 로더 코드만 보입니다.
+브라우저에서 [로드 링크](https://yesmje.github.io/Public/)를 열면 위 메시지가 표시됩니다.
