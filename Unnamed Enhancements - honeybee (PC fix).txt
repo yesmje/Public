@@ -149,9 +149,6 @@ do
 
     if type(__pcFixSetter) == 'function' then
         __pcFixRestoreIdentity = function()
-            if __pcFixProbe() then
-                return
-            end
             local before = nil
             if type(__pcFixGetter) == 'function' then
                 local okGet, value = pcall(__pcFixGetter)
