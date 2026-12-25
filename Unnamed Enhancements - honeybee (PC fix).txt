@@ -52727,6 +52727,7 @@ Library.ToggleKeybind = Options.MenuKeybind
 ThemeManager:SetLibrary(Library)
 SaveManager:SetLibrary(Library)
 SaveManager:IgnoreThemeSettings()
+__pcFixRestoreIdentity()
 ThemeManager:SetFolder'unnamed/themes'
 SaveManager:SetFolder'unnamed/rivals'
 __pcFixRestoreIdentity()
