@@ -21791,7 +21791,7 @@ end;
 end);
 return __pcRegisterState382["__pcRegisterBinding_1472"];
 end;
-function undefined.apply(_IllIIIlIII)
+__pcRegisterState1["__pcRegisterBinding_1468"].apply = function(_IllIIIlIII)
 local __pcRegisterState384 = {};
 if _IllIIIlIII.closed then
 return;
@@ -21812,19 +21812,19 @@ if not __pcRegisterState384["__pcRegisterBinding_1477"] then
 error(__pcRegisterState384["__pcRegisterBinding_1478"], tonumber("0"));
 end;
 end;
-function undefined.setEnabled(_IllIIIlIII, _lIIIIllIII)
+__pcRegisterState1["__pcRegisterBinding_1468"].setEnabled = function(_IllIIIlIII, _lIIIIllIII)
 local __pcRegisterState386 = {};
 _IllIIIlIII.enabled = _lIIIIllIII;
 _IllIIIlIII:apply();
 end;
-function undefined.setValue(_IllIIIlIII, _lIIIIllIII)
+__pcRegisterState1["__pcRegisterBinding_1468"].setValue = function(_IllIIIlIII, _lIIIIllIII)
 local __pcRegisterState387 = {};
 _IllIIIlIII.overrideValue = _lIIIIllIII;
 if _IllIIIlIII.enabled then
 _IllIIIlIII:apply();
 end;
 end;
-function undefined.close(_IllIIIlIII)
+__pcRegisterState1["__pcRegisterBinding_1468"].close = function(_IllIIIlIII)
 local __pcRegisterState388 = {};
 if _IllIIIlIII.closed then
 return;
