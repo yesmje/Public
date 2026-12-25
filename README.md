@@ -8,7 +8,7 @@
 실행기에서 아래 한 줄을 실행하면, 로더가 난독화 소스를 내려받아 바로 실행합니다.
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/yesmje/Public/1fae7f6/load.lua"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/yesmje/Public/70e7a4d/load.lua"))()
 ```
 
 브라우저에서 [로드 링크](https://yesmje.github.io/Public/)를 열면 위 메시지가 표시됩니다.
